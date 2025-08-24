@@ -36,6 +36,7 @@ from typing import List, Optional
 import leetcode_problems
 import together_api
 from lessons import lessons_router
+from bland_api import BlandAI
 import os
 
 app = FastAPI()
@@ -148,3 +149,46 @@ def generate_lesson(req: LessonRequest):
         "topic": req.topic,
         "lesson": f"Here's a short lesson on {req.topic}, focused on fixing: {req.mistake}"
     }
+
+# ==== PHONE CALL FUNCTIONALITY =====
+class CallRequest(BaseModel):
+    phone_number: str
+
+@app.post("/initiate-call")
+def initiate_call(call_request: CallRequest):
+    """Initiate a call using Bland AI"""
+    try:
+        # Validate phone number format (basic validation)
+        phone = call_request.phone_number.strip()
+        if not phone:
+            return {
+                "success": False,
+                "error": "Phone number is required",
+                "message": "Phone number cannot be empty"
+            }
+        
+        # Validate it's a 10-digit number
+        if len(phone) != 10 or not phone.isdigit():
+            return {
+                "success": False,
+                "error": "Invalid phone number format",
+                "message": "Please provide a valid 10-digit Indian mobile number"
+            }
+        
+        print(f"🔄 Initiating call for phone number: {phone}")
+        
+        # Initialize Bland AI and make the call
+        bland_ai = BlandAI()
+        result = bland_ai.initiate_call(phone)
+        
+        print(f"📞 Call result: {result}")
+        
+        return result
+        
+    except Exception as e:
+        print(f"❌ Exception in initiate_call endpoint: {e}")
+        return {
+            "success": False,
+            "error": str(e),
+            "message": "Failed to initiate call due to server error"
+        }

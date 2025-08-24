@@ -4,6 +4,7 @@ import json
 from together import Together
 from dotenv import load_dotenv
 import time
+from ast_analyzer import analyze_code_structure
 
 load_dotenv()
 
@@ -82,7 +83,7 @@ def validate_code(code, problem_id):
 
 def analyze_code(problem_id, code, problem_description=""):
     """
-    Analyze code using Meta Llama 3.3 70B Instruct Turbo Free via Together API
+    Analyze code using AST parsing + Meta Llama 3.3 70B Instruct Turbo Free via Together API
     """
     # Create a unique key for the cache
     cache_key = f"{problem_id}:{hash(code)}"
@@ -102,9 +103,31 @@ def analyze_code(problem_id, code, problem_description=""):
             "nextProblem": "Two Sum",
             "detailed_analysis": "The submitted code is empty. Please write some code for analysis.",
             "error": "Empty code input",
-            "ai_generated": False
+            "ai_generated": False,
+            "ast_metrics": None
         }
     
+    # Step 1: Perform AST analysis
+    print(f"🌳 Performing AST analysis for problem: {problem_id}")
+    ast_metrics = analyze_code_structure(code)
+    print(f"📊 AST Metrics: {ast_metrics}")
+    
+    # Step 2: Create enhanced prompt with AST insights
+    ast_summary = f"""
+AST Analysis Results:
+- Language: {ast_metrics.get('detected_language', 'unknown')}
+- Lines of Code: {ast_metrics.get('lines_of_code', 0)}
+- Functions: {ast_metrics.get('functions_count', 0)} ({', '.join(ast_metrics.get('function_names', []))})
+- Classes: {ast_metrics.get('classes_count', 0)}
+- Loops: {ast_metrics.get('loops_count', 0)} (Control structures: {', '.join(ast_metrics.get('control_structures', []))})
+- Conditions: {ast_metrics.get('conditions_count', 0)}
+- Variables: {ast_metrics.get('variables_count', 0)}
+- Complexity Score: {ast_metrics.get('complexity_score', 1)}
+- Estimated Time Complexity: {ast_metrics.get('estimated_time_complexity', 'O(n)')}
+- Estimated Space Complexity: {ast_metrics.get('estimated_space_complexity', 'O(1)')}
+- Syntax Errors: {ast_metrics.get('syntax_errors', [])}
+"""
+
     prompt = f"""You are an expert software engineer and coding mentor. Analyze the following code solution for the LeetCode problem "{problem_id}".
 
 Problem Description: {problem_description}
@@ -114,28 +137,28 @@ Code to analyze:
 {code}
 ```
 
-Provide a detailed technical analysis in valid JSON format with exactly these fields:
+{ast_summary}
+
+Based on the AST analysis above and the actual code implementation, provide a detailed technical analysis in valid JSON format with exactly these fields:
 {{
-  "complexity": "Time complexity in Big O notation (e.g., O(n), O(n²), O(log n))",
-  "space_complexity": "Space complexity in Big O notation (e.g., O(n), O(1))",
-  "style": "Coding approach/pattern (e.g., Brute Force, Hash Map, Two Pointers, Dynamic Programming, Greedy, etc.)",
-  "correctness": "Yes/No/Partial - determine if the solution correctly solves the problem",
-  "suggestion": "A concise, specific optimization suggestion based on the actual code patterns used.",
-  "detailed_analysis": "A detailed analysis of the specific algorithm implemented, examining its efficiency, edge cases, and potential improvements based on the exact code structure.",
-  "code_quality": "An assessment of code readability, variable naming, and structure.",
-  "edge_cases": "List specific edge cases this implementation handles or misses.",
-  "nextProblem": "Name of a recommended next LeetCode problem that builds upon the concepts used in this solution."
+  "complexity": "Refined time complexity based on AST analysis and actual implementation",
+  "space_complexity": "Refined space complexity based on AST analysis and actual implementation", 
+  "style": "Coding approach/pattern identified from AST structure (e.g., Brute Force, Hash Map, Two Pointers, Dynamic Programming, etc.)",
+  "correctness": "Yes/No/Partial - determine if the solution correctly solves the problem based on AST structure and logic",
+  "suggestion": "Specific optimization suggestion based on AST metrics and code structure analysis",
+  "detailed_analysis": "Comprehensive analysis combining AST insights with algorithmic assessment - reference specific AST metrics like function count, loop nesting, variable usage patterns",
+  "code_quality": "Assessment based on AST metrics: function organization, variable naming, code structure complexity",
+  "edge_cases": "Edge cases analysis based on conditional statements and error handling found in AST",
+  "nextProblem": "Recommended next problem based on the algorithmic patterns and complexity identified in AST analysis",
+  "ast_insights": "Key insights from the AST analysis that influenced this review"
 }}
 
 Requirements:
-- Perform a deep analysis of the actual algorithm implemented, not just a surface-level review
-- Analyze the code's specific implementation details and variable usage patterns
-- If the code is incomplete, identify specifically what parts are missing and what would be needed
-- Calculate the exact time and space complexity based on the implementation details
-- Identify the precise algorithmic approach used with specific evidence from the code
-- Provide personalized, actionable suggestions specific to this implementation
-- Assess edge case handling based on the actual code logic
-- Make the analysis feel personalized to this specific implementation, not generic
+- Use the AST analysis to validate your complexity assessment
+- Reference specific AST metrics (function count, loop structures, etc.) in your analysis
+- Cross-validate the estimated complexity from AST with your algorithmic analysis
+- Identify code patterns based on the control structures found in AST
+- Make suggestions that consider the structural complexity score from AST
 - Respond ONLY with valid JSON, no additional text
 
 JSON Response:"""
@@ -185,12 +208,16 @@ JSON Response:"""
                 result["correctness"] = result.get("correctness", "Unverified")
                 result["code_quality"] = result.get("code_quality", "")
                 result["edge_cases"] = result.get("edge_cases", "")
+                result["ast_insights"] = result.get("ast_insights", "AST analysis provided structural insights")
                 
                 # Use detailed_analysis for full_analysis
                 result["full_analysis"] = result.get("detailed_analysis", "Detailed analysis is available in the tabs provided.")
                 result["ai_generated"] = True
                 
-                print(f"Successfully parsed AI analysis: {result}")
+                # Include AST metrics in the response
+                result["ast_metrics"] = ast_metrics
+                
+                print(f"Successfully parsed AI analysis with AST: {result}")
                 set_cached_response(cache_key, result)  # Cache the successful response
                 return result
                 
@@ -198,38 +225,71 @@ JSON Response:"""
                 print(f"JSON parsing error: {json_error}")
                 print(f"Raw response: {content}")
                 
-                # Fallback: try to extract meaningful data
+                # Fallback: use AST metrics + try to extract from text
                 return {
-                    "complexity": extract_complexity(content),
-                    "style": extract_style(content),
+                    "complexity": ast_metrics.get('estimated_time_complexity', extract_complexity(content)),
+                    "space_complexity": ast_metrics.get('estimated_space_complexity', 'O(1)'),
+                    "style": f"AST: {ast_metrics.get('control_structures', [])} | " + extract_style(content),
                     "suggestion": content[:300] + "..." if len(content) > 300 else content,
                     "nextProblem": extract_next_problem(content),
+                    "detailed_analysis": f"AST found {ast_metrics.get('functions_count', 0)} functions, {ast_metrics.get('loops_count', 0)} loops",
                     "full_analysis": content,
+                    "code_quality": f"AST: {ast_metrics.get('lines_of_code', 0)} LOC, complexity score {ast_metrics.get('complexity_score', 0)}",
+                    "edge_cases": f"AST detected {ast_metrics.get('conditions_count', 0)} conditional branches",
+                    "correctness": "Partial - AST + text analysis",
+                    "ast_metrics": ast_metrics,
                     "ai_generated": True,
                     "parsing_error": str(json_error)
                 }
         else:
             print("No JSON structure found in response")
             return {
-                "complexity": extract_complexity(content),
-                "style": extract_style(content), 
+                "complexity": ast_metrics.get('estimated_time_complexity', extract_complexity(content)),
+                "space_complexity": ast_metrics.get('estimated_space_complexity', 'O(1)'),
+                "style": f"AST: {', '.join(ast_metrics.get('control_structures', []))} | " + extract_style(content), 
                 "suggestion": content[:300] + "..." if len(content) > 300 else content,
                 "nextProblem": extract_next_problem(content),
+                "detailed_analysis": f"AST Analysis: {ast_metrics.get('detected_language', 'unknown')} code with {ast_metrics.get('functions_count', 0)} functions",
                 "full_analysis": content,
+                "code_quality": f"Structural analysis: {ast_metrics.get('lines_of_code', 0)} lines, {ast_metrics.get('variables_count', 0)} variables",
+                "edge_cases": f"Control flow: {ast_metrics.get('conditions_count', 0)} conditions found",
+                "correctness": "Partial - structure-based analysis",
+                "ast_metrics": ast_metrics,
                 "ai_generated": True,
                 "error": "No JSON structure in response"
             }
             
     except Exception as e:
         print(f"Error calling Together API: {e}")
-        return {
-            "complexity": "Error analyzing code",
-            "style": "Error",
-            "suggestion": f"API Error: {str(e)}. Please check your Together API key and internet connection.",
-            "nextProblem": "Two Sum",
-            "error": str(e),
-            "ai_generated": False
-        }
+        
+        # Even if API fails, provide AST-based analysis
+        try:
+            ast_metrics = analyze_code_structure(code)
+            return {
+                "complexity": ast_metrics.get('estimated_time_complexity', 'O(n)'),
+                "space_complexity": ast_metrics.get('estimated_space_complexity', 'O(1)'),
+                "style": f"AST Analysis: {', '.join(ast_metrics.get('control_structures', []))}",
+                "suggestion": f"API failed, but AST shows {ast_metrics.get('complexity_score', 0)} complexity score - consider optimization",
+                "nextProblem": "Two Sum",
+                "detailed_analysis": f"Structural analysis: {ast_metrics.get('detected_language', 'unknown')} with {ast_metrics.get('functions_count', 0)} functions",
+                "full_analysis": f"AST analysis provided due to API failure. Code structure: {ast_metrics.get('lines_of_code', 0)} lines",
+                "code_quality": f"Code structure: {ast_metrics.get('functions_count', 0)} functions, {ast_metrics.get('variables_count', 0)} variables",
+                "edge_cases": f"Found {ast_metrics.get('conditions_count', 0)} conditional statements for edge case handling",
+                "correctness": "Structure-only analysis",
+                "ast_metrics": ast_metrics,
+                "error": str(e),
+                "ai_generated": False
+            }
+        except:
+            return {
+                "complexity": "Error analyzing code",
+                "style": "Error",
+                "suggestion": f"API Error: {str(e)}. Please check your Together API key and internet connection.",
+                "nextProblem": "Two Sum",
+                "error": str(e),
+                "ai_generated": False,
+                "ast_metrics": None
+            }
 
 def extract_complexity(text):
     """Extract time complexity from text"""

@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navigation from "./components/layout/Navigation";
+import CallAssistant from "./components/ui/CallAssistant";
 import Dashboard from "./pages/Dashboard";
 import SkillTree from "./pages/SkillTree";
 import SubmissionAnalysis from "./pages/SubmissionAnalysis";
@@ -31,6 +32,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <CallAssistant />
         </div>
       </BrowserRouter>
     </TooltipProvider>

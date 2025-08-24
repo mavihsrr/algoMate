@@ -17,6 +17,7 @@ import AlgorithmVideoList from "@/components/videos/AlgorithmVideoList";
 import mockVideos from "@/components/videos/mockData";
 import { getRelevantVideos } from "@/utils/videoMatcher";
 import ProblemDisplay from "@/components/practice/ProblemDisplay";
+import ASTAnalysisDisplay from "@/components/analysis/ASTAnalysisDisplay";
 
 const BACKEND_URL = "http://localhost:8000"; // Change if backend runs elsewhere
 
@@ -54,6 +55,24 @@ interface AnalysisResult {
   edge_cases?: string;
   ai_generated?: boolean;
   error?: string;
+  ast_metrics?: {
+    detected_language: string;
+    lines_of_code: number;
+    functions_count: number;
+    classes_count: number;
+    loops_count: number;
+    conditions_count: number;
+    variables_count: number;
+    imports_count: number;
+    complexity_score: number;
+    function_names: string[];
+    variable_names: string[];
+    control_structures: string[];
+    syntax_errors: string[];
+    estimated_time_complexity: string;
+    estimated_space_complexity: string;
+    ast_analysis_available: boolean;
+  };
 }
 
 // Language options for the code editor
@@ -712,11 +731,12 @@ def solution():
                   </div>
 
                   <Tabs defaultValue="complexity">
-                    <TabsList className="grid grid-cols-6 mb-4">
+                    <TabsList className="grid grid-cols-7 mb-4">
                       <TabsTrigger value="complexity">Complexity</TabsTrigger>
                       <TabsTrigger value="style">Approach</TabsTrigger>
                       <TabsTrigger value="correctness">Correctness</TabsTrigger>
                       <TabsTrigger value="suggestion">Suggestions</TabsTrigger>
+                      <TabsTrigger value="ast">Code Structure</TabsTrigger>
                       <TabsTrigger value="videos">Visualizations</TabsTrigger>
                       <TabsTrigger value="lesson">Details</TabsTrigger>
                     </TabsList>
@@ -877,6 +897,29 @@ def solution():
                           View Problem
                         </Button>
                       </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="ast" className="p-4 bg-slate-50 rounded-md">
+                      <h3 className="font-medium mb-2">Code Structure Analysis</h3>
+                      {result.error ? (
+                        <div className="bg-red-50 p-3 rounded-md border border-red-200">
+                          <div className="text-sm text-red-800">
+                            <XCircle className="w-4 h-4 inline-block mr-1" />
+                            Structure analysis unavailable
+                          </div>
+                          <p className="mt-1 text-gray-700">Please provide a complete solution to analyze the code structure.</p>
+                        </div>
+                      ) : result.ast_metrics ? (
+                        <ASTAnalysisDisplay astMetrics={result.ast_metrics} />
+                      ) : (
+                        <div className="bg-amber-50 p-3 rounded-md border border-amber-200">
+                          <div className="text-sm text-amber-800">
+                            <Flame className="w-4 h-4 inline-block mr-1" />
+                            Structure analysis not available
+                          </div>
+                          <p className="mt-1 text-gray-700">AST analysis is only available when AI analysis is successful.</p>
+                        </div>
+                      )}
                     </TabsContent>
                     
                     <TabsContent value="videos" className="p-4 bg-slate-50 rounded-md">
