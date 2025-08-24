@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="240" height="160" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="240" height="160" fill="#1E293B" />
+  
+  <!-- Array -->
+  <rect x="40" y="70" width="160" height="40" fill="#334155" stroke="#94A3B8" stroke-width="2"/>
+  
+  <!-- Dividing lines for array elements -->
+  <line x1="60" y1="70" x2="60" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="80" y1="70" x2="80" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="100" y1="70" x2="100" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="120" y1="70" x2="120" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="140" y1="70" x2="140" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="160" y1="70" x2="160" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="180" y1="70" x2="180" y2="110" stroke="#94A3B8" stroke-width="2"/>
+  
+  <!-- Array values -->
+  <text x="50" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">1</text>
+  <text x="70" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">8</text>
+  <text x="90" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">3</text>
+  <text x="110" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">6</text>
+  <text x="130" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">5</text>
+  <text x="150" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">4</text>
+  <text x="170" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">7</text>
+  <text x="190" y="95" font-family="Arial" font-size="14" fill="white" text-anchor="middle">2</text>
+  
+  <!-- Pointers -->
+  <polygon points="50,60 46,50 54,50" fill="#3B82F6"/>
+  <text x="50" y="45" font-family="Arial" font-size="12" fill="#3B82F6" text-anchor="middle">left</text>
+  
+  <polygon points="190,60 186,50 194,50" fill="#EC4899"/>
+  <text x="190" y="45" font-family="Arial" font-size="12" fill="#EC4899" text-anchor="middle">right</text>
+  
+  <!-- Title -->
+  <text x="120" y="25" font-family="Arial" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Two Pointers</text>
+</svg>

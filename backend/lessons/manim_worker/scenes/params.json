@@ -1,0 +1,9 @@
+{
+  "array": [1, 8, 3, 6, 5, 4, 7, 2],
+  "steps": [
+    {"op": "compare", "explain": "Compare left and right"},
+    {"op": "move_left", "left": 1, "explain": "Move left pointer"},
+    {"op": "compare", "explain": "Compare again"},
+    {"op": "move_right", "right": 6, "explain": "Move right pointer"}
+  ]
+}

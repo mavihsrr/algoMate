@@ -1,0 +1,28 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#06B6D4', // Teal/Aqua
+        secondary: '#FACC15', // Yellow
+        coral: '#F43F5E',
+        indigo: '#6366F1',
+        background: '#F8FAFC', // Off-white
+      },
+      fontFamily: {
+        sans: ['Inter', 'Poppins', 'ui-sans-serif', 'system-ui'],
+      },
+      borderRadius: {
+        '2xl': '1.5rem',
+      },
+      boxShadow: {
+        'soft': '0 4px 24px 0 rgba(0,0,0,0.06)',
+      },
+    },
+  },
+  plugins: [],
+};

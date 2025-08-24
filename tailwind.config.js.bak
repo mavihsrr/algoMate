@@ -1,0 +1,54 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './index.html',
+    './src/**/*.{js,ts,jsx,tsx}'
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#06B6D4', // Teal/Aqua
+        secondary: '#FACC15', // Yellow
+        coral: '#F43F5E',
+        indigo: '#6366F1',
+        background: '#F8FAFC', // Off-white
+        foreground: '#161618', // Rich dark text color
+        border: '#E5E7EB', // Light gray for border-border utility
+        card: '#FFFFFF', // White for card backgrounds
+        
+        // Additional colors from CSS variables
+        muted: '#F1F5F9',
+        'muted-foreground': '#64748B',
+        accent: '#F1F5F9',
+        'accent-foreground': '#334155',
+        destructive: '#EF4444',
+        'destructive-foreground': '#FFFFFF',
+        success: '#10B981',
+        'success-foreground': '#FFFFFF',
+        warning: '#F97316',
+        'warning-foreground': '#FFFFFF',
+        skill: '#8B5CF6',
+        'skill-foreground': '#FFFFFF',
+        streak: '#F59E0B',
+        'streak-foreground': '#161618',
+        popover: '#FFFFFF',
+        'popover-foreground': '#161618',
+        ring: '#6366F1',
+        input: '#E2E8F0',
+      },
+      fontFamily: {
+        sans: ['Inter', 'Poppins', 'ui-sans-serif', 'system-ui'],
+        inter: ['Inter', 'sans-serif'],
+      },
+      borderRadius: {
+        '2xl': '1.5rem',
+        'card': '1rem',
+        'pill': '9999px',
+      },
+      boxShadow: {
+        soft: '0 4px 24px 0 rgba(0,0,0,0.06)',
+      },
+    },
+  },
+  plugins: [],
+};
